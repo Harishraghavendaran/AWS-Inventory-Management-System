@@ -1,199 +1,212 @@
 # AWS-Inventory-Management-System
 Serverless Inventory Management System Using AWS Lambda, Dynamo DB, SNS# Serverless Inventory Management System
 
-## Project Overview
+## 📌 Project Overview
 
-The Serverless Inventory Management System is an AWS cloud-based project developed to manage product inventory, track stock quantities, process sales, and send low-stock notifications automatically.
+The Serverless Inventory Management System is an AWS cloud-based project designed to manage product inventory, track stock quantities, process sales, and automatically send low-stock email alerts.
 
-This project uses AWS Lambda, Amazon DynamoDB, and Amazon SNS to build a scalable and event-driven serverless application without managing physical servers.
+Whenever a product's stock falls below the predefined threshold, AWS Lambda detects the low-stock condition and uses Amazon SNS to send an email notification to the inventory administrator.
 
-## AWS Services Used
+This project helps prevent unexpected stock shortages without requiring manual inventory monitoring.
 
-- **AWS Lambda** – Executes Python code to manage inventory and sales.
-- **Amazon DynamoDB** – Stores and retrieves product and stock details.
-- **Amazon SNS** – Sends notifications when inventory reaches a low-stock threshold.
-- **AWS IAM** – Manages permissions between AWS services.
-- **Amazon CloudWatch** – Monitors Lambda execution and application logs.
+## ☁️ AWS Services Used
 
-## Technologies Used
+| AWS Service | Purpose |
+|---|---|
+| AWS Lambda | Executes inventory management operations |
+| Amazon DynamoDB | Stores product details and stock quantities |
+| Amazon SNS | Sends automatic low-stock email alerts |
+| AWS IAM | Manages permissions between AWS services |
+| Amazon CloudWatch | Monitors Lambda execution and logs |
 
-- Python
-- AWS Lambda
-- Amazon DynamoDB
-- Amazon SNS
-- AWS IAM
-- Boto3 SDK
 
-## Project Architecture
+## 🏗️ Project Architecture
 
-```text
-       User / Test Event
-               |
-               v
-          AWS Lambda
-               |
-               v
-       Amazon DynamoDB
-               |
-        Check Stock Level
-               |
-        Low Stock Detected?
-               |
-              Yes
-               |
-               v
-           Amazon SNS
-               |
-               v
-        Email Notification
+```mermaid
+flowchart TD
+    A[User Test Event] --> B[AWS Lambda]
+    B --> C[Amazon DynamoDB]
+    C --> D[Check Stock Quantity]
+    D --> E{Stock Below Threshold?}
+    E -->|Yes| F[Amazon SNS]
+    F --> G[Low Stock Email Alert]
+    E -->|No| H[Return Success Response]
 ```
 
-## Project Features
+## ✨ Project Features
 
 - Add new products to inventory.
-- Retrieve existing product details.
+- Check existing product details.
 - Track available stock quantities.
-- Process product sales.
-- Automatically update inventory after a sale.
+- Sell products and update stock automatically.
+- Restock existing products.
+- Validate product quantities.
 - Prevent sales when stock is insufficient.
-- Detect low-stock products.
-- Send automatic email notifications using Amazon SNS.
-- Monitor execution through CloudWatch logs.
+- Automatically detect low-stock products.
+- Send low-stock alerts through email.
+- Monitor Lambda execution using CloudWatch.
 
-## Project Workflow
 
-1. The user submits an inventory or sales request.
-2. AWS Lambda receives and processes the request.
-3. Lambda retrieves product information from DynamoDB.
-4. The available stock quantity is validated.
-5. If sufficient stock is available, the sale is processed.
-6. DynamoDB is updated with the remaining stock.
-7. Lambda checks the low-stock threshold.
-8. If stock is below the threshold, Amazon SNS sends a notification.
+## ⚙️ Project Workflow
 
-## Project Folder Structure
+1. The user submits an inventory request through a JSON test event.
+2. AWS Lambda receives the request.
+3. Lambda retrieves product details from DynamoDB.
+4. Lambda performs the requested inventory operation.
+5. DynamoDB updates the product stock quantity.
+6. Lambda checks the remaining stock against the predefined threshold.
+7. If the stock is low, Lambda publishes an alert to Amazon SNS.
+8. Amazon SNS delivers an email notification to the subscribed administrator.
+
+
+## 📧 Low-Stock Email Notification
+
+The main feature of this project is automatic low-stock email alerting.
+
+When the available stock falls below the configured threshold, an email notification is sent to the administrator.
+
+### Example Email Alert
+
+```text
+Subject: Low Stock Alert!
+
+Product ID: P1002
+Product Name: Mobile
+Remaining Stock: 9
+```
+
+This notification helps the administrator identify products that need to be restocked.
+
+
+## 📂 Project Folder Structure
 
 ```text
 Serverless-Inventory-Management/
 │
 ├── lambda_function.py
 ├── README.md
+│
 ├── test_events/
 │   ├── add_product.json
-│   └── sell_product.json
+│   ├── sell_product.json
+│   ├── restock_product.json
+│   └── check_product.json
 │
 └── screenshots/
-    ├── lambda.png
-    ├── dynamodb.png
-    └── sns.png
+    ├── lambda-restock.webp
+    ├── lambda-sell.webp
+    ├── dynamodb-table.webp
+    ├── sns-topic.webp
+    └── email-alert.webp
 ```
 
-## Sample Test Event
 
-### Sell Product
+## 🧪 Testing Scenarios
 
-```json
-{
-  "action": "sell",
-  "product_id": "P101",
-  "quantity": 5
-}
-```
-
-### Sample Response
-
-```json
-{
-  "status": "Success",
-  "message": "Product sold successfully",
-  "product_id": "P101",
-  "remaining_stock": 10
-}
-```
-
-## AWS Configuration
-
-### 1. DynamoDB
-
-- Create a DynamoDB table.
-- Configure a unique product ID as the partition key.
-- Store product details and stock quantities.
-
-### 2. Amazon SNS
-
-- Create an SNS topic.
-- Configure an email subscription.
-- Confirm the email subscription.
-- Configure low-stock notifications.
-
-### 3. AWS Lambda
-
-- Create a Lambda function using Python.
-- Add the inventory management code.
-- Configure the DynamoDB table name and SNS topic ARN.
-- Configure the required IAM permissions.
-- Test the function using JSON test events.
-
-## IAM Permissions
-
-The Lambda execution role requires appropriate permissions to:
-
-- Read and update DynamoDB items.
-- Publish messages to Amazon SNS.
-- Write execution logs to CloudWatch.
-
-## Testing Scenarios
-
-| Test Scenario | Expected Result |
+| Operation | Expected Result |
 |---|---|
-| Add product | Product stored successfully |
-| Sell product | Stock quantity reduced |
-| Insufficient stock | Sale rejected |
-| Low stock | SNS notification sent |
-| Invalid product ID | Product not found |
-| Invalid quantity | Request rejected |
+| Add Product | Product added successfully |
+| Check Product | Product details displayed |
+| Sell Product | Stock quantity reduced |
+| Restock Product | Stock quantity increased |
+| Low Stock | Email alert received |
+| Insufficient Stock | Sale rejected |
+| Invalid Quantity | Request rejected |
 
-## Project Screenshots
 
-### AWS Lambda
-Add Lambda execution screenshot here.
+## 📸 Project Screenshots
 
-### Amazon DynamoDB
-Add DynamoDB inventory table screenshot here.
+### 1. AWS Lambda - Sell Operation
 
-### Amazon SNS
-Add SNS notification screenshot here.
+Successfully processed the sale and updated the remaining stock.
 
-### CloudWatch
-Add CloudWatch logs screenshot here.
+<img width="1917" height="1077" alt="Screenshot 2026-12-22 234318" src="https://github.com/user-attachments/assets/eff89ee0-f2d3-43b0-bf73-d55fbd03d599" />
 
-## Advantages
 
-- Serverless architecture.
+### 2. Amazon DynamoDB - Inventory Table
+
+The inventory table stores product IDs, product names and stock quantities.
+
+<img width="1917" height="1077" alt="Screenshot 2026-12-22 234411" src="https://github.com/user-attachments/assets/1760bd6c-c5ad-4b1d-a291-2cc62a30d6ac" />
+
+
+### 3. Amazon SNS - Topic Configuration
+
+SNS topic configured with a confirmed email subscription for low-stock notifications.
+
+<img width="1917" height="1078" alt="Screenshot 2026-12-22 234353" src="https://github.com/user-attachments/assets/6ca9b337-9171-4265-b52e-64ffb9c2f659" />
+
+
+### 4. Low-Stock Email Alert
+
+The administrator automatically receives an email notification when the product stock falls below the configured threshold.
+
+ <img width="1915" height="1078" alt="Screenshot 2026-12-22 234335" src="https://github.com/user-attachments/assets/f3b59054-e786-4107-a5e5-01ba3934fd78" />
+
+
+ ### 5. AWS Lambda - Restock Operation
+
+Successfully increased the product stock quantity.
+
+<img width="1917" height="1077" alt="Screenshot 2026-12-22 234228" src="https://github.com/user-attachments/assets/0e0d52b8-4e94-4f4d-87ab-b35808fa4edb" />
+
+
+
+## 🛠️ Technologies Used
+
+- Python
+- AWS Lambda
+- Amazon DynamoDB
+- Amazon SNS
+- AWS IAM
+- Amazon CloudWatch
+- Boto3 SDK
+- JSON
+
+
+## 🎯 Project Advantages
+
+- Fully serverless architecture.
 - No server maintenance required.
-- Automatic scalability.
-- Cost-effective execution.
-- Event-driven processing.
-- Automated inventory notifications.
+- Automatic inventory management.
+- Automatic low-stock email notifications.
+- Reduced manual stock monitoring.
+- Scalable and cost-effective architecture.
+- Real-time stock updates.
 
-## Learning Outcomes
 
-- Understanding AWS serverless architecture.
-- Integrating Lambda with DynamoDB.
-- Implementing SNS notifications.
-- Managing IAM execution roles.
-- Using Python Boto3 SDK.
-- Handling JSON events.
-- Monitoring applications using CloudWatch.
+## 📚 Learning Outcomes
 
-## Future Enhancements
+- AWS serverless architecture.
+- Python programming with AWS Lambda.
+- DynamoDB database operations.
+- SNS email notification integration.
+- IAM role and permission management.
+- AWS Boto3 SDK integration.
+- CloudWatch monitoring.
+- Event-driven application development.
+
+
+## 🔮 Future Enhancements
 
 - Integrate Amazon API Gateway.
 - Develop a web-based inventory dashboard.
-- Add user authentication using Amazon Cognito.
-- Implement sales reports and analytics.
-- Add automated stock replenishment.
+- Implement automated stock replenishment.
+- Add sales reports and analytics.
+- Implement user authentication.
 
-## Conclusion
 
-This project demonstrates how AWS serverless services can be integrated to automate inventory management, process sales, and provide real-time low-stock notifications without managing servers.
+## 🏁 Conclusion
+
+This project demonstrates how AWS Lambda, Amazon DynamoDB and Amazon SNS can be integrated to automate inventory management.
+
+The system tracks product stock, processes sales, updates inventory quantities and automatically sends low-stock email alerts to the administrator, helping prevent stock shortages.
+
+
+**Project Type:** Serverless Cloud Computing
+
+**Cloud Platform:** Amazon Web Services (AWS)
+
+**Programming Language:** Python
+
+**Project Status:** Completed
